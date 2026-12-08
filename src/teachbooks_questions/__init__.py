@@ -1035,10 +1035,8 @@ class QuestionDirective(SphinxDirective):
         # Find option markers
         option_starts = [
             i for i, line in enumerate(options_raw)
-            if line.rstrip() in (self.OPTION_CHECKBOX_UNCHECKED.rstrip(),
-                                 self.OPTION_CHECKBOX_CHECKED.rstrip())
-            or line.rstrip().startswith((self.OPTION_CHECKBOX_UNCHECKED,
-                                         self.OPTION_CHECKBOX_CHECKED))
+            if line.rstrip().startswith(self.OPTION_CHECKBOX_UNCHECKED.rstrip())
+            or line.rstrip().startswith(self.OPTION_CHECKBOX_CHECKED.rstrip())
         ]
 
         options = []
