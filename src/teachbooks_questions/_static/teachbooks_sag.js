@@ -47,7 +47,7 @@ const ce = new ComputeEngine();
 
   function formatEvalfDisplay(expression, evalfSetting, exactFirst = true) {
     const trimmed = String(expression || '').trim();
-    if (!trimmed || isPlainFloatString(trimmed)) {
+    if (!trimmed) {
       return trimmed;
     }
 
@@ -63,6 +63,9 @@ const ce = new ComputeEngine();
       }
       const approxValue = Number(numeric).toPrecision(digits);
       if (isExactlyRepresented(trimmed, approxValue)) {
+        if (isPlainFloatString(trimmed)) {
+          return trimmed;
+        }
         return exactFirst
           ? `${trimmed} = ${approxValue}`
           : `${approxValue} = ${trimmed}`;
