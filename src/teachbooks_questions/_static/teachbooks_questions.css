@@ -44,6 +44,16 @@ section.question-options div.sd-card.option {
     transform 0.1s ease;
   overflow: hidden;
 }
+
+.wrap-admonition {
+  background-color: var(--pst-color-background);
+}
+
+.wrap-admonition:has(> :is(figure, div.figure, img, picture, svg)),
+.wrap-admonition:has(> a > img) {
+  background-color: transparent;
+}
+
 div.multiple-choice section.question-options div.sd-card.option {
   cursor: pointer;
 }
