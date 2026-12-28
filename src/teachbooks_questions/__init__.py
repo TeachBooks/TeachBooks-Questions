@@ -34,7 +34,11 @@ class QuestionDirective(SphinxDirective):
                      "correct": ["You filled in all gaps correctly."],
                      "incorrect": ["You filled in none of the gaps correctly."],
                      "mixed": ["You filled in some gaps correctly, but also some incorrectly."],
-                     "show-answer": ["The correct answers are shown above."] }
+                     "show-answer": ["The correct answers are shown above."],
+                     "correct_single" : ["You filled in the gap correctly."],
+                     "incorrect_single" : ["You filled in the gap incorrectly."],
+                     "show-answer_single": ["The correct answer is shown above."],
+                     }
         },
         "no-input": {"no-submit": {}}
 
@@ -456,6 +460,12 @@ class QuestionDirective(SphinxDirective):
         general['mixed'] = mixed_raw if mixed_raw else feedback['mixed']
         general['question'] = question_raw # no default for question, as it is required to provide a question structure in gaps
         general['show-answer'] = show_answer_raw if show_answer_raw else feedback['show-answer']
+        if feedback['correct_single']:
+            general['correct_single'] = correct_raw if correct_raw else feedback['correct_single']
+        if feedback["incorrect_single"]:
+            general['incorrect_single'] = incorrect_raw if incorrect_raw else feedback['incorrect_single']
+        if feedback["show-answer_single"]:
+            general['show-answer_single'] = show_answer_raw if show_answer_raw else feedback['show-answer_single']
 
         return general
     
@@ -515,7 +525,7 @@ class QuestionDirective(SphinxDirective):
             general['question'], self.content_offset, target_container
         )
         # Find all inline cards and populate them with the corresponding options
-        list_of_cards = target_container.findall(inline_card)
+        list_of_cards = list(target_container.findall(inline_card))
         for idx, card in enumerate(list_of_cards):
             card.classes = [f"field-{idx} field"] + card.classes
             option = options_data[idx]
@@ -651,13 +661,25 @@ class QuestionDirective(SphinxDirective):
             else:
                 continue
             if "correct" in card_classes:
-                feedback_content = general['correct']
+                # switch between multiple and single gaps
+                if len(list_of_cards)>1:
+                    feedback_content = general['correct']
+                else:
+                    feedback_content = general['correct_single']
             elif "incorrect" in card_classes:
-                feedback_content = general['incorrect']
+                # switch between multiple and single gaps
+                if len(list_of_cards)>1:
+                    feedback_content = general['incorrect']
+                else:
+                    feedback_content = general['incorrect_single']
             elif "mixed" in card_classes:
                 feedback_content = general['mixed']
             elif "show-answer" in card_classes:
-                feedback_content = general['show-answer']
+                # switch between multiple and single gaps
+                if len(list_of_cards)>1:
+                    feedback_content = general['show-answer']
+                else:
+                    feedback_content = general['show-answer_single']
             else:
                 continue
             fb_sub_section = nodes.section(
@@ -1396,7 +1418,6 @@ def _find_last_index(lst: List[str], value: str, skip: int = 0) -> int:
                 return i
             skip_count -= 1
     return -1
-
 
 def setup(app) -> Dict[str, Any]:
     """Setup config values"""

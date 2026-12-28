@@ -67,6 +67,9 @@ sphinx:
             incorrect: ["You filled in none of the gaps correctly."]
             mixed: ["You filled in some gaps correctly, but also some incorrectly."]
             show-answer: ["The correct answers are shown above."]
+            correct_single : ["You filled in the gap correctly."]
+            incorrect_single : ["You filled in the gap incorrectly."]
+            show-answer_single: ["The correct answer is shown above."]
       columns:
         multiple-choice:
           single-select: "1 1 2 2"
@@ -90,7 +93,7 @@ sphinx:
           correct: "Well done, you got everything right!"
 ```
 
-For the `feedbacks`, the values can either be a single string or a list of strings.
+Any not provided value will be set to the default value shown above automatically. For the `feedbacks`, the values can either be a single string or a list of strings.
 
 For the `columns`, these should match with the specifications given in [Grids](https://sphinx-design.readthedocs.io/en/latest/grids.html), second paragraph.
 
@@ -177,7 +180,7 @@ Any number of options can be provided, but at least one correct option should be
 
 The placeholder `<Option>` can be any code that can be parsed by Sphinx. This includes roles, directives and math. The option starts with `[x]` or `[ ]`, with content either on the same line or on subsequent lines. Following lines not starting with `[x]` or `[ ]` or `> ` or `& ` are considered part of the same option.
 
-The placeholder `<Feedback>` can be any code that can be parsed by Sphinx. This includes roles, directives and math. Code spanning multiple lines is also allowed, as long as the first line of the feedback starts with `> ` (content may start on the same line or the following line). Following lines not starting with `[x]` or `[ ]` or `> ` or `& ` are considered part of the same feedback. Feedback is optional, and if not provided, the feedback will be `Correct!` or `Incorrect.`, based on whether the previous option is correct (`[x]`) or incorrect (`[ ]`).
+The placeholder `<Feedback>` can be any code that can be parsed by Sphinx. This includes roles, directives and math. Code spanning multiple lines is also allowed, as long as the first line of the feedback starts with `> ` (content may start on the same line or the following line). Following lines not starting with `[x]` or `[ ]` or `> ` or `& ` are considered part of the same feedback. Feedback is optional, and if not provided, the feedback will be `teachbooks_questions.feedbacks.multiple-choice.single-select.true` or `teachbooks_questions.feedbacks.multiple-choice.single-select.false`, based on whether the previous option is correct (`[x]`) or incorrect (`[ ]`).
 
 The placeholder `<ShowAnswerFeedback>` can be any code that can be parsed by Sphinx. This includes roles, directives and math. Code spanning multiple lines is also allowed, as long as the first line of the feedback starts with `& ` (content may start on the same line or the following line). Following lines not starting with `[x]` or `[ ]` or `> ` or `& ` are considered part of the same feedback. ShowAnswerFeedback is optional, and if not provided, the feedback will be set to the value of the `<Feedback>` placeholder (or its default). This feedback will be shown when the user clicks the "Show answer" button, and it can be used to provide more detailed feedback or explanations related to the correct answer(s).
 
@@ -185,7 +188,7 @@ If any of the placeholders must contain a line that starts with `[x]`, `[ ]`, `>
 
 ### Syntax for multiple-choice multiple-select questions 
 
-The syntax for defining options for the `multiple-select` variant is similar to the `single-select` variant, but no restriction on the number of correct options applies, and the user can select multiple options as their answer. The syntax for defining correct and incorrect options is the same as for the `single-select` variant, as described in the previous section.
+The syntax for defining options for the `multiple-select` variant is similar to the `single-select` variant, but no restriction on the number of correct options applies, and the user can select multiple options as their answer. The syntax for defining correct and incorrect options is the same as for the `single-select` variant, as described in the previous section. The default feedback for correct options is `teachbooks_questions.feedbacks.multiple-choice.multiple-select.true` and for incorrect options is `teachbooks_questions.feedbacks.multiple-choice.multiple-select.false`.
 
 After the options are defined, the user can include code of the form
 
@@ -199,10 +202,10 @@ After the options are defined, the user can include code of the form
 
 to provide feedback for when the user clicks the "Submit" button, based on whether they selected all correct options and no incorrect options (`<CorrectFeedback>`), at least one incorrect option but no missed correct options (`<IncorrectFeedback>`), at least one missed correct option but no incorrect options (`<MissedFeedback>`) or at least one missed correct option and at least one incorrect option (`<MissedAndIncorrectFeedback>`). Each of these feedback options is optional, and if not provided, the following default feedback will be used:
 
-- `<CorrectFeedback>`: Well done!
-- `<IncorrectFeedback>`: Try again! You selected at least one incorrect option.
-- `<MissedFeedback>`: Try again! You missed at least one correct option.
-- `<MissedAndIncorrectFeedback>`: Try again! You selected at least one incorrect option and missed at least one correct option.
+- `<CorrectFeedback>`: `teachbooks_questions.feedbacks.multiple-choice.multiple-select.correct`
+- `<IncorrectFeedback>`: `teachbooks_questions.feedbacks.multiple-choice.multiple-select.incorrect`
+- `<MissedFeedback>`: `teachbooks_questions.feedbacks.multiple-choice.multiple-select.missed`
+- `<MissedAndIncorrectFeedback>`: `teachbooks_questions.feedbacks.multiple-choice.multiple-select.incorrect-missed`
 
 The `^^^` separator is part of the question syntax and remains supported
 independently of sphinx-design's legacy card separators.
@@ -282,11 +285,11 @@ The placeholder `<Mode>` must be one of the following modes: `T`, `TI`, `TF`, `M
 
 The placeholder `<Label>` is optional and if provided will be place above the input field. This can be any code that Sphinx can render. This includes roles, directives and math. Code spanning multiple lines is also allowed, as long as the first line of the option starts with `<Mode>[Answer] ` and is directly followed by some code. All following lines not starting with `<Mode>[Answer] ` or `= ` or `> ` or `& ` are considered part of the same label.
 
-A line starting with `= ` is considered the start of the feedback if a correct answer is entered. `<CorrectFeedback>` can be any code that Sphinx can render. This includes roles, directives and math. Code spanning multiple lines is also allowed, as long as the first line of the option starts with `= ` (content may start on the same line or the following line). All following lines not starting with `<Mode>[Answer] ` or `= ` or `> ` or `& ` are considered part of the same feedback. If not provided, the default `Correct!` will be substituted.
+A line starting with `= ` is considered the start of the feedback if a correct answer is entered. `<CorrectFeedback>` can be any code that Sphinx can render. This includes roles, directives and math. Code spanning multiple lines is also allowed, as long as the first line of the option starts with `= ` (content may start on the same line or the following line). All following lines not starting with `<Mode>[Answer] ` or `= ` or `> ` or `& ` are considered part of the same feedback. If not provided, the default `teachbooks_questions.feedbacks.short-answer.blocks.true` will be substituted.
 
-A line starting with `> ` is considered the start of the feedback if an incorrect answer is entered. `<IncorrectFeedback>` can be any code that Sphinx can render. This includes roles, directives and math. Code spanning multiple lines is also allowed, as long as the first line of the option starts with `> ` (content may start on the same line or the following line). All following lines not starting with `<Mode>[Answer] ` or `= ` or `> ` or `& ` are considered part of the same feedback. If not provided, the default `Incorrect.` will be substituted.
+A line starting with `> ` is considered the start of the feedback if an incorrect answer is entered. `<IncorrectFeedback>` can be any code that Sphinx can render. This includes roles, directives and math. Code spanning multiple lines is also allowed, as long as the first line of the option starts with `> ` (content may start on the same line or the following line). All following lines not starting with `<Mode>[Answer] ` or `= ` or `> ` or `& ` are considered part of the same feedback. If not provided, the default `teachbooks_questions.feedbacks.short-answer.blocks.false` will be substituted.
 
-A line starting with `& ` is considered the start of the feedback shown if the "Show answer" button is clicked. `<ShowAnswerFeedback>` can be any code that Sphinx can render. This includes roles, directives and math. Code spanning multiple lines is also allowed, as long as the first line of the option starts with `& ` (content may start on the same line or the following line). All following lines not starting with `<Mode>[Answer] ` or `= ` or `> ` or `& ` are considered part of the same feedback. If not provided, the value of `<CorrectFeedback>` will be substituted.
+A line starting with `& ` is considered the start of the feedback shown if the "Show answer" button is clicked. `<ShowAnswerFeedback>` can be any code that Sphinx can render. This includes roles, directives and math. Code spanning multiple lines is also allowed, as long as the first line of the option starts with `& ` (content may start on the same line or the following line). All following lines not starting with `<Mode>[Answer] ` or `= ` or `> ` or `& ` are considered part of the same feedback. If not provided, the value of `teachbooks_questions.feedbacks.short-answer.blocks.true` will be substituted.
 
 If between two lines starting with `<Mode>[Answer] ` multiple instances of correct feedback (`= `) are found, these will be concatenated. If between two lines starting with `<Mode>[Answer] ` multiple instances of incorrect feedback (`> `) are found, these will be concatenated. If between two lines starting with `<Mode>[Answer] ` multiple instances of show answer feedback (`& `) are found, these will be concatenated.
 
@@ -309,6 +312,8 @@ The placeholders have the same meaning and rules as for the `blocks` variant, bu
 
 The feedback options for the `gaps` variant are more limited than the `blocks` variant, as the feedback will be rendered as inline elements. This means only simple MarkDown text (styling) and math can be included. Roles and directives are not allowed in the feedback for the `gaps` variant, and if included, they can lead to rendering issues. For the same reason, code spanning multiple lines is not allowed for the feedback options for the `gaps` variant. This means only the first line of the feedback will be used, and any following lines will be ignored.
 
+The default feedback for a correct answer is `teachbooks_questions.feedbacks.short-answer.gaps.true`, for an incorrect answer is `teachbooks_questions.feedbacks.short-answer.gaps.false` and for showing the answer `teachbooks_questions.feedbacks.short-answer.gaps.true`.
+
 Additionally, for the `gaps` variant, the following `<Mode>` is available:
 
 - `DS[List]` for a single-select drop-down question. `List` must be a string. The string is split at every occurrence of `;`, and every string one of the resulting strings will be included as an option in the drop-down menu,in the order provided. No default selection will be made, so the user has to actively select an option for it to be considered as an answer. Correct options must be enclosed in curly braces `{}`. For example, `DS[{Option 1};Option 2;{Option 3}]` will create a drop-down menu with three options, where `Option 1` and `Option 3` are correct, and `Option 2` is incorrect. If the symbols `{`, `}` and/or `;` should be included in an option explicitly, they must be escaped as `\{`, `\}` and `\;`.
@@ -326,13 +331,13 @@ After the input fields are defined, the user __must__ include the first two line
 
 The placeholder `<QuestionStructure>` should include the text of the question, with gaps for the input fields. The gaps should be indicated by `{gap}`. The number of gaps should correspond to the number of input fields defined in the previous part of the code, and they will be replaced by the input fields in the rendered question in the same order.
 
-The placeholder `<CorrectFeedback>` should include the feedback to be displayed when the user provided all correct answers. Default is `You filled in all gaps correctly.`.
+The placeholder `<CorrectFeedback>` should include the feedback to be displayed when the user provided all correct answers. Default is `teachbooks_questions.feedbacks.short-answer.gaps.correct` if two or more gaps are included, and `teachbooks_questions.feedbacks.short-answer.gaps.correct_single` for one gap.
 
-The placeholder `<IncorrectFeedback>` should include the feedback to be displayed when the user provided only incorrect answers. Default is `You filled in none of the gaps correctly.`.
+The placeholder `<IncorrectFeedback>` should include the feedback to be displayed when the user provided only incorrect answers. Default is `teachbooks_questions.feedbacks.short-answer.gaps.incorrect` if two or more gaps are included, and `teachbooks_questions.feedbacks.short-answer.gaps.incorrect_single` for one gap.
 
 The placeholder `<MixedFeedback>` should include the feedback to be displayed when the user provided some incorrect and some correct answers. Default is `You filled in some gaps correctly, but also some incorrectly.`.
 
-The placeholder `<ShowAnswerFeedback>` should include the feedback to be displayed when the user clicks the "Show answer" button. Default is `The correct answers are shown above.`
+The placeholder `<ShowAnswerFeedback>` should include the feedback to be displayed when the user clicks the "Show answer" button. Default is `teachbooks_questions.feedbacks.short-answer.gaps.show-answer` if two or more gaps are included, and `teachbooks_questions.feedbacks.short-answer.gaps.show-answer_single` for one gap.
 
 Each of these feedback options is optional, and if not provided, the default feedback will be used.
 
@@ -360,6 +365,8 @@ A line starting with `> `, `= ` or `! ` is considered the start of a feedback op
 If multiple feedback options are provided, these will be shown as cards in a grid. The coloring of the cards will be based on whether the feedback option starts with `> `, `= ` or `! `, where `> ` indicates that the card should have the styling for incorrect answers, `= ` indicates that the card should have the styling for correct answers, and `! ` indicates that the card should have the styling for neutral or informative feedback. This allows for different types of feedback to be provided, which can be useful to provide more nuanced information to the user.
 
 If any of the placeholders must contain a line that starts with `> `, `= ` or `! `, these can be escaped by preceding the symbol with one or more spaces ` `, so for example ` ! is a rendered exclamation mark.` will be result in rendering `! is a rendered exclamation mark.`. 
+
+No default values are available for this question type.
 
 ## Documentation
 
